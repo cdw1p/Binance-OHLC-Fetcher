@@ -1,0 +1,176 @@
+{
+  "data_source": {
+    "api": "Binance Futures API",
+    "endpoint": "https://fapi.binance.com/fapi/v1/markPriceKlines",
+    "description": "Historical mark price klines/candlestick data for Binance Futures trading pairs"
+  },
+  "file_format": {
+    "type": "JSON Array",
+    "description": "Each file contains an array of OHLC (Open, High, Low, Close) candlestick data points",
+    "naming_convention": "{TRADING_PAIR}-{TIMEFRAME}.json"
+  },
+  "data_structure": {
+    "description": "Each data point is an array with 12 elements representing one candlestick/kline",
+    "array_length": 12,
+    "fields": [
+      {
+        "index": 0,
+        "name": "open_time",
+        "type": "integer",
+        "description": "Kline open time as Unix timestamp in milliseconds",
+        "example": 1734714000000,
+        "human_readable": "2024-12-20 15:00:00 UTC"
+      },
+      {
+        "index": 1,
+        "name": "open_price",
+        "type": "string",
+        "description": "Opening price of the kline period",
+        "example": "1.12077000",
+        "note": "Price values are returned as strings to preserve precision"
+      },
+      {
+        "index": 2,
+        "name": "high_price",
+        "type": "string",
+        "description": "Highest price during the kline period",
+        "example": "1.16018000"
+      },
+      {
+        "index": 3,
+        "name": "low_price",
+        "type": "string",
+        "description": "Lowest price during the kline period",
+        "example": "1.09863333"
+      },
+      {
+        "index": 4,
+        "name": "close_price",
+        "type": "string",
+        "description": "Closing price of the kline period",
+        "example": "1.15859000"
+      },
+      {
+        "index": 5,
+        "name": "volume",
+        "type": "string",
+        "description": "Trading volume during the kline period",
+        "example": "0",
+        "note": "For mark price klines, volume is typically 0 as these are synthetic prices"
+      },
+      {
+        "index": 6,
+        "name": "close_time",
+        "type": "integer",
+        "description": "Kline close time as Unix timestamp in milliseconds",
+        "example": 1734717599999,
+        "human_readable": "2024-12-20 15:59:59.999 UTC"
+      },
+      {
+        "index": 7,
+        "name": "quote_asset_volume",
+        "type": "string",
+        "description": "Quote asset volume (usually 0 for mark price data)",
+        "example": "0"
+      },
+      {
+        "index": 8,
+        "name": "number_of_trades",
+        "type": "integer",
+        "description": "Number of trades during the kline period",
+        "example": 2480,
+        "note": "For mark price klines, this represents data points used in calculation"
+      },
+      {
+        "index": 9,
+        "name": "taker_buy_base_asset_volume",
+        "type": "string",
+        "description": "Taker buy base asset volume (usually 0 for mark price data)",
+        "example": "0"
+      },
+      {
+        "index": 10,
+        "name": "taker_buy_quote_asset_volume",
+        "type": "string",
+        "description": "Taker buy quote asset volume (usually 0 for mark price data)",
+        "example": "0"
+      },
+      {
+        "index": 11,
+        "name": "ignore",
+        "type": "string",
+        "description": "Unused field, can be ignored",
+        "example": "0"
+      }
+    ]
+  },
+  "timeframes": {
+    "description": "Available timeframe intervals for data collection",
+    "supported_intervals": [
+      {"code": "1h", "description": "1 Hour", "milliseconds": 3600000},
+      {"code": "2h", "description": "2 Hours", "milliseconds": 7200000},
+      {"code": "4h", "description": "4 Hours", "milliseconds": 14400000},
+      {"code": "6h", "description": "6 Hours", "milliseconds": 21600000},
+      {"code": "8h", "description": "8 Hours", "milliseconds": 28800000},
+      {"code": "12h", "description": "12 Hours", "milliseconds": 43200000},
+      {"code": "1d", "description": "1 Day", "milliseconds": 86400000},
+      {"code": "3d", "description": "3 Days", "milliseconds": 259200000},
+      {"code": "1w", "description": "1 Week", "milliseconds": 604800000}
+    ]
+  },
+  "data_usage": {
+    "price_analysis": {
+      "description": "Use open, high, low, close prices for technical analysis",
+      "key_fields": ["open_price", "high_price", "low_price", "close_price"]
+    },
+    "time_series": {
+      "description": "Use timestamps to create time series charts",
+      "key_fields": ["open_time", "close_time"]
+    },
+    "market_data": {
+      "description": "Mark prices are used for futures position valuation and margin calculations",
+      "note": "Mark price is different from spot price and helps prevent unfair liquidations"
+    }
+  },
+  "important_notes": {
+    "precision": "All price values are strings to maintain precision - convert to float/decimal for calculations",
+    "timestamps": "All timestamps are in milliseconds since Unix epoch (January 1, 1970 UTC)",
+    "mark_price": "This data represents mark prices, not spot or futures contract prices",
+    "volume_data": "Volume fields are typically 0 for mark price klines as they represent synthetic/calculated prices",
+    "data_sorting": "Data is sorted chronologically from oldest to newest",
+    "lookback_limit": "Script fetches up to 9999 intervals of historical data per timeframe"
+  },
+  "example_record": {
+    "raw": [
+      1734714000000,
+      "1.12077000",
+      "1.16018000", 
+      "1.09863333",
+      "1.15859000",
+      "0",
+      1734717599999,
+      "0",
+      2480,
+      "0",
+      "0", 
+      "0"
+    ],
+    "parsed": {
+      "open_time": "2024-12-20T15:00:00.000Z",
+      "open_price": 1.12077000,
+      "high_price": 1.16018000,
+      "low_price": 1.09863333,
+      "close_price": 1.15859000,
+      "volume": 0,
+      "close_time": "2024-12-20T15:59:59.999Z",
+      "quote_asset_volume": 0,
+      "number_of_trades": 2480,
+      "taker_buy_base_asset_volume": 0,
+      "taker_buy_quote_asset_volume": 0,
+      "ignore": 0
+    }
+  },
+  "generated_by": "Binance-OHLC-Fetcher",
+  "last_updated": "2025-01-10T10:21:08Z",
+  "version": "1.0"
+}
